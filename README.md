@@ -3,7 +3,7 @@
 **Author**: MH.Lu  
 **Date**: 2026-11-29  
 
-本儲存庫為工控資安研究報告《**OT/ICS 實戰研究：Modbus TCP 感測值詐欺、Zeek 行為基準偵測與威脅驅動風險重估**》之完整實驗重現資料集與程式碼，包含模擬現場物理設備、OpenPLC Runtime v4 專案檔、FUXA HMI 匯出檔、三代 Zeek 偵測規則、實測封包（`run.pcap`）與對照日誌（`sample_logs/`）。
+本儲存庫為工控資安研究報告《**OT/ICS 安全實作與分析：Modbus TCP 感測值詐欺、Zeek 行為基準偵測與威脅驅動風險重估**》之完整實驗重現資料集與程式碼，包含模擬現場物理設備、OpenPLC Runtime v4 專案檔、FUXA HMI 匯出檔、三代 Zeek 偵測規則、實測封包（`run.pcap`）與對照日誌（`sample_logs/`）。
 
 > **使用範圍與免責聲明（Authorized Lab Use Only）**  
 > 本儲存庫之程式碼與測試腳本（特別是 `modbus_ops.py`）**僅供隔離虛擬實驗環境、資安防禦研究與偵測規則驗證使用**。嚴禁在未經明確書面授權之真實工業控制系統、公用設施或第三方網路上執行。使用者須自行承擔未授權使用所衍生之一切法律與安全責任。詳細安全指引請見 [SECURITY.md](SECURITY.md)。
