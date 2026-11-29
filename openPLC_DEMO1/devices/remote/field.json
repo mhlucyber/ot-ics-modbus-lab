@@ -1,0 +1,48 @@
+{
+  "name": "field",
+  "protocol": "modbus-tcp",
+  "modbusTcpConfig": {
+    "host": "172.30.0.10",
+    "port": 502,
+    "slaveId": 1,
+    "timeout": 1000,
+    "ioGroups": [
+      {
+        "id": "a3a8fb84-fb55-4190-8595-2508857d1eab",
+        "name": "read_level",
+        "functionCode": "3",
+        "cycleTime": 500,
+        "offset": "0",
+        "length": 1,
+        "errorHandling": "keep-last-value",
+        "ioPoints": [
+          {
+            "id": "read_level_0",
+            "name": "read_level_0",
+            "type": "Analog Input (Holding Register)",
+            "iecLocation": "%IW0",
+            "alias": ""
+          }
+        ]
+      },
+      {
+        "id": "fb901adf-7f3c-4ce8-a2ba-7f871518b60f",
+        "name": "write_pump",
+        "functionCode": "5",
+        "cycleTime": 500,
+        "offset": "0",
+        "length": 1,
+        "errorHandling": "keep-last-value",
+        "ioPoints": [
+          {
+            "id": "write_pump_0",
+            "name": "write_pump_0",
+            "type": "Digital Output (Single Coil)",
+            "iecLocation": "%QX0.0",
+            "alias": ""
+          }
+        ]
+      }
+    ]
+  }
+}

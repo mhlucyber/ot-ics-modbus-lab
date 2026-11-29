@@ -1,0 +1,13 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	notice
+#open	2026-11-27-15-33-56
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	fuid	file_mime_type	file_desc	proto	note	msg	sub	src	dst	p	n	peer_descr	actions	email_dest	suppress_for	remote_location.country_code	remote_location.region	remote_location.city	remote_location.latitude	remote_location.longitude
+#types	time	string	addr	port	addr	port	string	string	string	enum	enum	string	string	addr	addr	port	count	string	set[enum]	set[string]	interval	string	string	string	double	double
+1795791710.824745	CDsGt7UKliK2O0Lrj	172.30.0.66	46820	172.30.0.10	502	-	-	-	tcp	OTLab::Unauthorized_Config_Change	Unauthorized config write: src 172.30.0.66 wrote sample-interval register 1 (fc 6); only the engineering station may write it	-	172.30.0.66	172.30.0.10	502	-	-	Notice::ACTION_LOG	(empty)	3600.000000	-	-	-	-	-
+1795791710.825382	CDsGt7UKliK2O0Lrj	172.30.0.66	46820	172.30.0.10	502	-	-	-	tcp	OTLab::Sensor_Value_Tampering	Sensor value tampering: src 172.30.0.66 wrote reported-level register 0 (fc 6); this register must never be written by anyone	-	172.30.0.66	172.30.0.10	502	-	-	Notice::ACTION_LOG	(empty)	3600.000000	-	-	-	-	-
+1795792491.600762	CFcf5T2vERYYo3nQ5d	172.30.0.20	38426	172.30.0.10	502	-	-	-	tcp	OTLab::Unauthorized_Config_Change	Unauthorized config write: src 172.30.0.20 wrote sample-interval register 1 (fc 6); only the engineering station may write it	-	172.30.0.20	172.30.0.10	502	-	-	Notice::ACTION_LOG	(empty)	3600.000000	-	-	-	-	-
+1795792491.601349	CFcf5T2vERYYo3nQ5d	172.30.0.20	38426	172.30.0.10	502	-	-	-	tcp	OTLab::Sensor_Value_Tampering	Sensor value tampering: src 172.30.0.20 wrote reported-level register 0 (fc 6); this register must never be written by anyone	-	172.30.0.20	172.30.0.10	502	-	-	Notice::ACTION_LOG	(empty)	3600.000000	-	-	-	-	-
+#close	2026-11-27-15-33-56

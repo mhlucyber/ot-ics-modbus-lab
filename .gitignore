@@ -1,0 +1,23 @@
+# macOS / OS metadata
+.DS_Store
+Thumbs.db
+
+# OpenPLC Editor build artifacts (reproducible locally; excluded from repo)
+openPLC_DEMO1/build/
+
+# Archives & exported portfolio documents (managed outside this repo)
+*.zip
+*.tar.gz
+*.pdf
+*.docx
+*.pages
+
+# Legacy / unaligned draft files
+pump_control.st
+
+# Python & local runtime outputs
+__pycache__/
+*.pyc
+.venv/
+*.log
+!sample_logs/*.log
