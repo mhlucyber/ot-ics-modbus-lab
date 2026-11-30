@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""簡易 HMI（文字版，FUXA 設定不順時的備案）。pymodbus==3.6.9
+"""文字版 HMI 輪詢用戶端，用於逐秒記錄時間戳記並與 FUXA 畫面交叉比對。pymodbus==3.6.9
 
-每 2 秒向 PLC（OpenPLC Runtime v4）讀水位與抽水機命令，只顯示 HMI 看得到的資訊。
-讀取位址（OpenPLC Modbus Server，預設 buffer mapping）：
-  保持寄存器 0（%QW0）：PLC 看到的水位
-  線圈 0（%QX0.0）：PLC 下給抽水機的命令
+每 2 秒向 PLC（OpenPLC Runtime 4.4.0）讀取水位與抽水機控制命令，僅顯示 HMI 可見資訊。
+讀取位址（OpenPLC Modbus Server，Buffer Mapping 最小暴露設定）：
+  保持暫存器 0（%QW0）：PLC 回報的水位
+  線圈 0（%QX0.0）：PLC 下達給抽水機的控制命令
 用法：python3 hmi_console.py --plc 172.30.0.20 --port 502
 """
 import argparse

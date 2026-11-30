@@ -5,18 +5,18 @@
 物理模型（每秒一次）：
   實際水位 += 進水 1 cm；抽水機運轉時再 -3 cm（淨 -2 cm）
   實際水位 >= 200 cm 視為溢流。
-  乾抽保護模型（第二種攻擊用）：
-    - 進水口高度 DRY_LEVEL：水位低於此，抽水機吸不到水（乾抽）。
-    - 抽水機持續乾抽超過 OVERHEAT_SECS 秒 → 過熱毀損（永久故障）。
-    - 毀損後即使收到開啟命令也抽不動水，於是進水無人抽走，最終也會溢流（複合故障）。
+  乾抽過熱模型（第二種攻擊用）：
+    - 進水口高度 DRY_LEVEL：水位低於或等於此值（<= 5 cm），抽水機吸不到水（乾抽）。
+    - 抽水機持續乾抽達 OVERHEAT_SECS 秒（>= 15 秒）→ 過熱毀損（永久故障）。
+    - 毀損後即使收到開啟命令也抽不動水，進水無人抽走，最終也會溢流（複合故障）。
   正常運作時水位在 100~150 cm 之間循環，不會接近 DRY_LEVEL，故不會誤觸發毀損。
 
 Modbus 位址（從 0 起算）：
-  保持寄存器 0：回報水位（cm）。只在「取樣」時更新。
-  保持寄存器 1：取樣間隔（秒），預設 2。
+  保持暫存器 0：回報水位（cm）。只在「取樣」時更新。
+  保持暫存器 1：取樣間隔（秒），預設 2。
   線圈 0：抽水機（0 停、1 轉），由 PLC 寫入。
 
-畫面每秒印出「實際狀態」，這是現場真相，HMI 看不到這一行。
+畫面每秒印出現場實際狀態，HMI 無法直接看到此輸出。
 用法：python3 field_device.py --port 502
 """
 import argparse
@@ -27,8 +27,8 @@ from pymodbus.datastore import ModbusSequentialDataBlock, ModbusServerContext, M
 from pymodbus.server import StartAsyncTcpServer
 
 HR, CO = 3, 1
-DRY_LEVEL = 5        # cm：進水口高度，水位低於此抽水機吸不到水（乾抽）
-OVERHEAT_SECS = 15   # 連續乾抽超過此秒數 → 抽水機過熱毀損
+DRY_LEVEL = 5        # cm：進水口高度，水位低於或等於此值抽水機吸不到水（乾抽）
+OVERHEAT_SECS = 15   # 連續乾抽達此秒數 → 抽水機過熱毀損
 
 
 async def physics(ctx):
@@ -44,7 +44,7 @@ async def physics(ctx):
         real += 1 - (3 if pumping else 0)
         real = max(real, 0)
 
-        # 乾抽偵測：抽水機運轉、但水位在進水口以下
+        # 乾抽偵測：抽水機運轉且水位低於或等於進水口高度
         running_dry = bool(pump_cmd) and real <= DRY_LEVEL and not damaged
         if running_dry:
             dry += 1

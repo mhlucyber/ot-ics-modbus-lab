@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: MIT
 # OT/ICS Modbus TCP 安全實驗環境（隔離虛擬網段 172.30.0.0/24）
 # 使用前提醒：
-#   1. OpenPLC Runtime v4 映像檔已以完整 SHA-256 digest 鎖定至實測版本。
+#   1. OpenPLC Runtime 4.4.0 與 FUXA（package.json 1.3.6-3098）映像檔均已透過 SHA-256 digest 鎖定至實測版本。
 #   2. 啟動後需透過 OpenPLC Editor 4.4.0 連線至 https://127.0.0.1:8443 建立首位管理員帳號並上傳 openPLC_DEMO1/ 專案。
 #   3. 啟動後開啟 http://127.0.0.1:1881 匯入 fuxa-project.json。
+#   4. field 與 hmi 共用同一映像檔（otlab-py:latest），由 field 負責建置；建議先執行 docker compose build 再執行 docker compose up -d。
 
 services:
   field:
@@ -18,7 +19,7 @@ services:
         ipv4_address: 172.30.0.10
 
   plc:
-    # 已鎖定至實測 OpenPLC Runtime v4 映像 SHA-256 digest
+    # OpenPLC Runtime 4.4.0（實測映像 SHA-256 digest）
     image: ghcr.io/autonomy-logic/openplc-runtime@sha256:b9f9ba95151c40a1eaa761145b71868379df75454453b1b238ce52893844a7ba
     container_name: plc
     environment:
@@ -36,7 +37,8 @@ services:
         ipv4_address: 172.30.0.20
 
   fuxa:
-    image: frangoteam/fuxa:1.3.6-3098
+    # FUXA（容器內 package.json 版本 1.3.6-3098，實測映像 SHA-256 digest）
+    image: frangoteam/fuxa@sha256:c2d8d718d0398e07396512a4eb347a34402d35c2e1f141bf2675f80408864a31
     container_name: fuxa
     environment:
       - TZ=UTC
@@ -47,13 +49,13 @@ services:
         ipv4_address: 172.30.0.30
 
   hmi:
-    build: .
     image: otlab-py:latest
     container_name: hmi
     command: ["python3", "-u", "hmi_console.py", "--plc", "172.30.0.20"]
     environment:
       - TZ=UTC
     depends_on:
+      - field
       - plc
     networks:
       otnet:
