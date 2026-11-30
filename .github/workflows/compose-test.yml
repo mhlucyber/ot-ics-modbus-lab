@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: MIT
+name: Compose Smoke Test
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose-smoke-test:
+    name: Build and verify 4 containers
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and start services
+        run: docker compose up -d --build
+
+      - name: Wait for services to initialize
+        run: sleep 20
+
+      - name: Verify all 4 containers are running
+        run: |
+          docker compose ps
+          RUNNING_COUNT=$(docker compose ps --status running --services | wc -l | tr -d ' ')
+          echo "Running services count: ${RUNNING_COUNT}"
+          if [ "${RUNNING_COUNT}" -ne 4 ]; then
+            echo "Expected 4 running containers, got ${RUNNING_COUNT}"
+            docker compose logs
+            exit 1
+          fi
+
+      - name: Tear down services and volumes
+        if: always()
+        run: docker compose down -v

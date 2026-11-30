@@ -10,7 +10,7 @@
 
 ## 一、實驗環境與軟體版本
 
-本實驗在隔離 Docker 虛擬網段 `otnet`（`172.30.0.0/24`，橋接介面 `br-otlab`）執行。實驗時容器預設時間即為 **UTC**；下列重現指令另以 `-e TZ=UTC` 明確指定時區，確保跨主機重跑與比對 `run.pcap` 時不會產生 8 小時落差（使用 `tcpdump` 或 `zeek` 讀取 `run.pcap` 時亦請加上 `TZ=UTC`）。
+本實驗在隔離 Docker 虛擬網段 `otnet`（`172.30.0.0/24`，橋接介面 `br-otlab`）執行。實驗時容器預設時間即為 **UTC**；下列重現指令另以 `-e TZ=UTC` 明確指定時區，確保跨主機重跑與比對 `run.pcap` 時不會因本機時區產生落差（使用 `tcpdump` 或 `zeek` 讀取 `run.pcap` 時亦請加上 `TZ=UTC`）。
 
 | 元件 | 版本／映像設定 | 角色說明 |
 |---|---|---|
@@ -21,11 +21,11 @@
 | **Zeek NSM** | `zeek/zeek:9.0.1` | 離線解析 `run.pcap` 並執行三代偵測規則 |
 | **Python 模擬容器** | `python:3.12-slim` + `pymodbus==3.6.9`（由本目錄 `Dockerfile` 建置為 `otlab-py`） | 執行 `field_device.py`、`hmi_console.py`、`modbus_ops.py` |
 
-> *註：實測封包 `run.pcap` 的 SHA-256 雜湊值前 8 碼為 `ee0410a5`（完整雜湊值可以 `sha256sum run.pcap` 核對）。*
+> *註：實測封包 `run.pcap` 的 SHA-256 雜湊值為 `ee0410a5d91db732225368a43e1961f845464616760d950e7356e57b3948ff10`（可以 `sha256sum run.pcap` 核對）。*
 
 ### 網路拓樸與物理模型摘要
 
-* **`field`（`172.30.0.10`）**：現場設備模擬（自然進水 +1 cm/s、抽水 -3 cm/s［淨變化 -2 cm/s］、溢流門檻 200 cm；進水口 5 cm，水位小於等於 5 cm 且連續乾抽達 15 秒觸發永久性過熱毀損）。暫存器配置：`HR0` 為回報水位、`HR1` 為取樣間隔（預設 2 秒）、`Coil 0` 為抽水機啟停。
+* **`field`（`172.30.0.10`）**：現場設備模擬（自然進水 +1 cm/s、抽水 -3 cm/s［淨變化 -2 cm/s］、溢流門檻 200 cm；進水口 5 cm，水位小於等於 5 cm 且連續乾抽達 15 秒觸發永久性過熱毀損）。暫存器位址設定：`HR0` 為回報水位、`HR1` 為取樣間隔（預設 2 秒）、`Coil 0` 為抽水機啟停。
 * **`plc`（`172.30.0.20`）**：OpenPLC Runtime 4.4.0，水位大於等於 150 cm 啟動抽水機、小於等於 100 cm 停止抽水機。
 * **`fuxa`（`172.30.0.30`）**／**`hmi`（`172.30.0.31`）**：圖形化與文字版 HMI 用戶端。
 * **`172.30.0.40`（工程師站）**／**`172.30.0.66`（攻擊者）**：一次性測試容器。
@@ -116,7 +116,7 @@ docker run --rm -i zeek/zeek:9.0.1 \
 
 | 時間（UTC） | 情境分類 | 操作主體與動作 | 報告對應位置 |
 |---|---|---|---|
-| `14:06:33` | 環境初始化 | 執行 `sudo docker restart field` 重置實際水位為 120 cm | `field_log` 區段起點 |
+| `14:06:33` | 環境重置 | 執行 `sudo docker restart field` 重置實際水位為 120 cm | `field_log` 區段起點 |
 | `14:07–14:09` | 正常基準線 | 遲滯控制循環（100–150 cm 自動啟停抽水機） | 第一節 圖 5 |
 | `15:01:17` | 前置偵察 | `172.30.0.66` 以 FC1／FC3 讀取水位、取樣間隔與抽水機狀態 | 第二節 圖 7 |
 | `15:01:50` | 攻擊一（偽造低水位） | `172.30.0.66` 以 FC6 寫入 `HR1=65535`、`HR0=90` | 第二節 情境一、表 3 |
@@ -256,7 +256,7 @@ ot-ics-modbus-lab/
 ├── modbus_ops.py                              # 測試腳本（recon / attack / overdrive / maint / restore）
 ├── detect_writes.zeek                         # 三代 Zeek Modbus 寫入偵測規則（v1 / v2 / v3）
 ├── fuxa-project.json                          # FUXA（版本 1.3.6-3098）畫面與 Tag 匯出檔
-├── run.pcap                                   # 實驗錄製封包（libpcap v2.4，19,182 筆，僅含隔離內網 TCP 502）
+├── run.pcap                                   # 實驗錄製封包（libpcap v2.4，19,182 筆，僅含隔離內部網段 TCP 502）
 ├── openPLC_DEMO1/                             # OpenPLC Editor 4.4.0 原始專案（不含本機編譯 build/）
 │   ├── project.json                           # 專案與 20 ms 掃描任務設定
 │   ├── pous/programs/main.st                  # IEC 61131-3 ST 遲滯控制邏輯
