@@ -49,14 +49,15 @@ services:
         ipv4_address: 172.30.0.30
 
   hmi:
+    build: .
     image: otlab-py:latest
     container_name: hmi
-    command: ["python3", "-u", "hmi_console.py", "--plc", "172.30.0.20"]
-    environment:
-      - TZ=UTC
     depends_on:
       - field
       - plc
+    command: ["python3", "-u", "hmi_console.py", "--plc", "172.30.0.20"]
+    environment:
+      - TZ=UTC
     networks:
       otnet:
         ipv4_address: 172.30.0.31
